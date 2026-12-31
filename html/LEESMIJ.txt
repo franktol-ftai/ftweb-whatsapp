@@ -1,0 +1,33 @@
+FTWeb WhatsApp voor HTML-sites
+==============================
+
+1. Zet ftweb-whatsapp.js op de site, bijvoorbeeld in de hoofdmap.
+2. Plak dit op elke pagina vlak voor </body> (of in de footer-include):
+
+   <script src="/ftweb-whatsapp.js" data-nummer="06 12345678" data-tekst="App ons" defer></script>
+
+INSTELLINGEN (alleen data-nummer is verplicht)
+data-nummer            06 12345678 of +31 6 12345678
+data-tekst             Tekst op de knop. Standaard: App ons
+data-bericht           Bericht dat klaarstaat. {pagina} = paginatitel, {url} = adres, \n = nieuwe regel
+data-vorm              tekst (standaard) of rond
+data-kant              rechts (standaard) of links
+data-apparaat          alle (standaard), mobiel of desktop
+data-mobiel-icoon      ja (standaard): op mobiel alleen het icoon. Of nee
+data-kleur             Achtergrond. Standaard: #0f7f43
+data-tekstkleur        Tekst en icoon. Standaard: #ffffff
+data-icoon             Adres van een eigen icoon, bijvoorbeeld /img/whatsapp.svg
+data-zijkant           Afstand tot de zijkant in px. Standaard: 20
+data-onderkant         Afstand tot de onderkant in px. Standaard: 20
+data-onderkant-mobiel  Hetzelfde op mobiel. Standaard: 16
+data-open              Openingstijden: ma-vr 09:00-17:00, za 10:00-14:00
+data-tekst-gesloten    Tekst als er gesloten is. Leeg: de knop verdwijnt dan
+data-zwevend           ja (standaard) of nee (alleen losse knoppen)
+
+LOSSE KNOP
+   <a data-ftweb-whatsapp data-bericht="Hallo, ik wil graag een offerte."
+      href="https://wa.me/31612345678">Vraag een offerte aan</a>
+Het script hierboven moet ook op die pagina staan. Een ander nummer kan met data-nummer op de link.
+
+WERKT HET NIET?
+Open de console van de browser. Fouten in de instellingen staan daar met "FTWeb WhatsApp:" ervoor.

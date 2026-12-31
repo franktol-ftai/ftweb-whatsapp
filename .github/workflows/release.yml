@@ -27,7 +27,7 @@ jobs:
       - name: Zip bouwen
         run: |
           mkdir -p build/ftweb-whatsapp
-          tar --exclude=.git --exclude=.github --exclude=.gitignore --exclude=./build --exclude=./README.md --exclude=./CHANGELOG.md -cf - . | tar -xf - -C build/ftweb-whatsapp
+          tar --exclude=.git --exclude=.github --exclude=.gitignore --exclude=./build --exclude=./html --exclude=./README.md --exclude=./CHANGELOG.md -cf - . | tar -xf - -C build/ftweb-whatsapp
           cd build && zip -qr ftweb-whatsapp.zip ftweb-whatsapp
 
       - name: Zip aan release hangen

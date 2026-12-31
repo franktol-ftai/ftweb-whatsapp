@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld WhatsApp-knop</title>
+</head>
+<body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6">
+<h1>Voorbeeld WhatsApp-knop</h1>
+<p>Rechtsonder staat de zwevende knop. Hieronder staat een losse knop.</p>
+
+<!-- Losse knop, op elke plek in de pagina -->
+<p><a data-ftweb-whatsapp data-bericht="Hallo, ik wil graag een offerte." href="https://wa.me/31612345678">Vraag een offerte aan</a></p>
+
+<!-- Zwevende knop: vlak voor </body> -->
+<script src="ftweb-whatsapp.js"
+	data-nummer="06 12345678"
+	data-tekst="App ons"
+	data-bericht="Hallo, ik heb een vraag over {pagina}."
+	defer></script>
+</body>
+</html>
