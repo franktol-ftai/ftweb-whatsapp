@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       FTWeb WhatsApp
- * Description:       Lichte WhatsApp-knop: zwevend op de hele site of los te plaatsen met een shortcode. Zonder externe scripts of cookies.
- * Version:           1.0.0
+ * Description:       Lichte WhatsApp-knop met chatvenster: zwevend op de hele site of los te plaatsen met een shortcode. Zonder externe scripts of cookies.
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            FT Webdiensten
@@ -34,7 +34,7 @@ if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 
 final class FTWeb_WhatsApp {
 
-	const VERSION = '1.0.0';
+	const VERSION = '1.1.0';
 	const OPTION  = 'ftweb_whatsapp';
 	const PAGE    = 'ftweb-whatsapp';
 
@@ -74,7 +74,8 @@ final class FTWeb_WhatsApp {
 			'number'      => '',
 			'message'     => 'Hallo, ik heb een vraag via jullie website.',
 			'label'       => 'App ons',
-			'style'       => 'pill',
+			'style'       => 'round',
+			'size'        => 56,
 			'position'    => 'right',
 			'device'      => 'all',
 			'mobile_icon' => 1,
@@ -84,6 +85,13 @@ final class FTWeb_WhatsApp {
 			'bg'          => '#0f7f43',
 			'color'       => '#ffffff',
 			'icon'        => '',
+			'chat'        => 1,
+			'chat_name'   => '',
+			'chat_sub'    => 'online',
+			'chat_photo'  => '',
+			'chat_greet'  => '{groet}, waarmee kunnen we je helpen? Stel je vraag gerust via WhatsApp.',
+			'chat_input'  => 'Typ een bericht',
+			'badge'       => 1,
 			'exclude'     => '',
 			'hours_on'    => 0,
 			'hours'       => array(),
@@ -129,7 +137,7 @@ final class FTWeb_WhatsApp {
 		$d   = self::defaults();
 		$out = array();
 
-		foreach ( array( 'enabled', 'mobile_icon', 'hours_on' ) as $key ) {
+		foreach ( array( 'enabled', 'mobile_icon', 'hours_on', 'chat', 'badge' ) as $key ) {
 			$out[ $key ] = empty( $in[ $key ] ) ? 0 : 1;
 		}
 
@@ -141,9 +149,18 @@ final class FTWeb_WhatsApp {
 		}
 
 		$out['message']     = isset( $in['message'] ) ? sanitize_textarea_field( $in['message'] ) : '';
-		$out['label']       = isset( $in['label'] ) ? sanitize_text_field( $in['label'] ) : '';
-		$out['closed_text'] = isset( $in['closed_text'] ) ? sanitize_text_field( $in['closed_text'] ) : '';
-		$out['icon']        = isset( $in['icon'] ) ? esc_url_raw( $in['icon'], array( 'http', 'https' ) ) : '';
+		$out['chat_greet']  = isset( $in['chat_greet'] ) ? sanitize_textarea_field( $in['chat_greet'] ) : '';
+		foreach ( array( 'label', 'closed_text', 'chat_name', 'chat_sub', 'chat_input' ) as $key ) {
+			$out[ $key ] = isset( $in[ $key ] ) ? sanitize_text_field( $in[ $key ] ) : '';
+		}
+		foreach ( array( 'icon', 'chat_photo' ) as $key ) {
+			$out[ $key ] = isset( $in[ $key ] ) ? esc_url_raw( $in[ $key ], array( 'http', 'https' ) ) : '';
+		}
+		// Een leeg venster zou er kapot uitzien.
+		if ( '' === $out['chat_greet'] ) {
+			$out['chat_greet'] = $d['chat_greet'];
+		}
+		$out['size'] = isset( $in['size'] ) && is_numeric( $in['size'] ) ? max( 44, min( 80, (int) $in['size'] ) ) : $d['size'];
 
 		$choices = array(
 			'style'    => array( 'pill', 'round' ),
@@ -323,9 +340,26 @@ final class FTWeb_WhatsApp {
 			}
 		}
 
+		if ( $s['chat'] ) {
+			$name   = '' !== $s['chat_name'] ? $s['chat_name'] : html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' );
+			$extra .= ' data-ftwa-chat="' . esc_attr(
+				wp_json_encode(
+					array(
+						'name'        => $name,
+						'sub'         => $s['chat_sub'],
+						'photo'       => $s['chat_photo'],
+						'greet'       => $s['chat_greet'],
+						'placeholder' => $s['chat_input'],
+						'badge'       => (bool) $s['badge'],
+					)
+				)
+			) . '"';
+		}
+
 		$vars = array(
 			'--ftwa-bg'    => $s['bg'],
 			'--ftwa-color' => $s['color'],
+			'--ftwa-size'  => (int) $s['size'] . 'px',
 			'--ftwa-x'     => (int) $s['offset_x'] . 'px',
 			'--ftwa-y'     => (int) $s['offset_y'] . 'px',
 			'--ftwa-y-m'   => (int) $s['offset_y_m'] . 'px',
@@ -397,7 +431,11 @@ final class FTWeb_WhatsApp {
 	}
 
 	private static function input( $key, $value, $type = 'text', $class = 'regular-text' ) {
-		echo '<input type="' . esc_attr( $type ) . '" id="ftwa_' . esc_attr( $key ) . '" class="' . esc_attr( $class ) . '" name="' . esc_attr( self::name( $key ) ) . '" value="' . esc_attr( $value ) . '"' . ( 'number' === $type ? ' min="0" max="400"' : '' ) . '>';
+		echo '<input type="' . esc_attr( $type ) . '" id="ftwa_' . esc_attr( $key ) . '" class="' . esc_attr( $class ) . '" name="' . esc_attr( self::name( $key ) ) . '" value="' . esc_attr( $value ) . '"' . ( 'number' === $type ? ( 'size' === $key ? ' min="44" max="80"' : ' min="0" max="400"' ) : '' ) . '>';
+	}
+
+	private static function picker( $key ) {
+		echo ' <button type="button" class="button ftwa-pick" data-field="ftwa_' . esc_attr( $key ) . '">Kies uit Media</button>';
 	}
 
 	private static function row( $label, $for = '' ) {
@@ -436,7 +474,41 @@ final class FTWeb_WhatsApp {
 
 					self::row( 'Standaardbericht', 'message' );
 					echo '<textarea id="ftwa_message" class="large-text" rows="3" name="' . esc_attr( self::name( 'message' ) ) . '">' . esc_textarea( $s['message'] ) . '</textarea>';
-					self::end( 'Staat alvast klaar in WhatsApp. Gebruik <code>{pagina}</code> voor de paginatitel en <code>{url}</code> voor het adres van de pagina.' );
+					self::end( 'Staat alvast klaar in WhatsApp als de bezoeker zelf niets typt. Gebruik <code>{pagina}</code> voor de paginatitel en <code>{url}</code> voor het adres van de pagina.' );
+					?>
+				</table>
+
+				<h2>Chatvenster</h2>
+				<table class="form-table" role="presentation">
+					<?php
+					self::row( 'Chatvenster' );
+					self::checkbox( 'chat', $s['chat'], 'Eerst een chatvenster openen als iemand op de zwevende knop klikt' );
+					self::end( 'De bezoeker typt een bericht en gaat daarna verder in WhatsApp. Uitgezet opent de knop meteen WhatsApp.' );
+
+					self::row( 'Naam', 'chat_name' );
+					self::input( 'chat_name', $s['chat_name'] );
+					self::end( 'Van een persoon of het bedrijf. Leeg laten voor de naam van de site.' );
+
+					self::row( 'Regel onder de naam', 'chat_sub' );
+					self::input( 'chat_sub', $s['chat_sub'] );
+					self::end( 'Bijvoorbeeld <code>online</code> of <code>Reageert meestal binnen een uur</code>. Buiten openingstijden staat hier de tekst die je onderaan bij Openingstijden invult.' );
+
+					self::row( 'Foto', 'chat_photo' );
+					self::input( 'chat_photo', $s['chat_photo'], 'url' );
+					self::picker( 'chat_photo' );
+					self::end( 'Een vierkante foto of logo werkt het best. Leeg laten voor een neutraal poppetje.' );
+
+					self::row( 'Welkomstbericht', 'chat_greet' );
+					echo '<textarea id="ftwa_chat_greet" class="large-text" rows="3" name="' . esc_attr( self::name( 'chat_greet' ) ) . '">' . esc_textarea( $s['chat_greet'] ) . '</textarea>';
+					self::end( '<code>{groet}</code> wordt Goedemorgen, Goedemiddag of Goedenavond.' );
+
+					self::row( 'Tekst in het invoerveld', 'chat_input' );
+					self::input( 'chat_input', $s['chat_input'] );
+					self::end();
+
+					self::row( 'Melding' );
+					self::checkbox( 'badge', $s['badge'], 'Rood bolletje met 1 op de knop tonen tot het venster is geopend' );
+					self::end();
 					?>
 				</table>
 
@@ -444,8 +516,12 @@ final class FTWeb_WhatsApp {
 				<table class="form-table" role="presentation">
 					<?php
 					self::row( 'Vorm', 'style' );
-					self::select( 'style', $s['style'], array( 'pill' => 'Icoon met tekst', 'round' => 'Alleen icoon (rond)' ) );
+					self::select( 'style', $s['style'], array( 'round' => 'Alleen icoon (rond)', 'pill' => 'Icoon met tekst' ) );
 					self::end();
+
+					self::row( 'Grootte van de ronde knop (px)', 'size' );
+					self::input( 'size', $s['size'], 'number', 'small-text' );
+					self::end( 'Tussen 44 en 80. Geldt ook voor het icoon op mobiel.' );
 
 					self::row( 'Tekst op de knop', 'label' );
 					self::input( 'label', $s['label'] );
@@ -463,7 +539,7 @@ final class FTWeb_WhatsApp {
 
 					self::row( 'Eigen icoon', 'icon' );
 					self::input( 'icon', $s['icon'], 'url' );
-					echo ' <button type="button" class="button" id="ftwa_icon_pick">Kies uit Media</button>';
+					self::picker( 'icon' );
 					self::end( 'Leeg laten voor het standaard chat-icoon. Een eigen icoon houdt zijn eigen kleuren.' );
 					?>
 				</table>
@@ -522,7 +598,7 @@ final class FTWeb_WhatsApp {
 
 					self::row( 'Tekst buiten openingstijden', 'closed_text' );
 					self::input( 'closed_text', $s['closed_text'] );
-					self::end( 'Alleen zichtbaar als de knop ook tekst toont.' );
+					self::end( 'Komt op de knop (als die tekst toont) en onder de naam in het chatvenster.' );
 					?>
 				</table>
 

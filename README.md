@@ -13,7 +13,7 @@ Alle onderdelen zijn optioneel.
 
 Zet `html/ftweb-whatsapp.js` op de site en plak vlak voor `</body>`:
 
-`<script src="/ftweb-whatsapp.js" data-nummer="06 12345678" data-tekst="App ons" defer></script>`
+`<script src="/ftweb-whatsapp.js" data-nummer="06 12345678" data-naam="Naam van het bedrijf" defer></script>`
 
 Alle opties staan in `html/LEESMIJ.txt`. HTML-sites werken zichzelf niet bij: vervang het bestand bij een nieuwe versie.
 

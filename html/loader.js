@@ -115,16 +115,28 @@
 		});
 
 		if (number && pick('zwevend', ['ja', 'nee']) === 'ja') {
-			var round = pick('vorm', ['tekst', 'rond']) === 'rond';
+			var round = pick('vorm', ['rond', 'tekst']) === 'rond';
 			var device = pick('apparaat', ['alle', 'mobiel', 'desktop']);
 			var a = document.createElement('a');
 			a.className = 'ftwa ftwa--float ftwa--' + (pick('kant', ['rechts', 'links']) === 'links' ? 'left' : 'right') + (round ? ' ftwa--round' : ' ftwa--pill');
 			if (device !== 'alle') { a.classList.add(device === 'mobiel' ? 'ftwa--only-mobile' : 'ftwa--only-desktop'); }
 			if (!round && pick('mobiel-icoon', ['ja', 'nee']) === 'ja') { a.classList.add('ftwa--mobile-icon'); }
+			a.style.setProperty('--ftwa-size', Math.max(44, Math.min(80, parseInt(px('grootte', 56), 10))) + 'px');
 			a.style.setProperty('--ftwa-x', px('zijkant', 20));
 			a.style.setProperty('--ftwa-y', px('onderkant', 20));
 			a.style.setProperty('--ftwa-y-m', px('onderkant-mobiel', 16));
 			fill(a, number, message, label, round ? 'ftwa__sr' : 'ftwa__label');
+
+			if (pick('venster', ['ja', 'nee']) === 'ja') {
+				a.setAttribute('data-ftwa-chat', JSON.stringify({
+					name: opt('naam', '') || 'Stel je vraag',
+					sub: opt('status', 'online'),
+					photo: opt('foto', ''),
+					greet: (opt('welkom', '') || '{groet}, waarmee kunnen we je helpen? Stel je vraag gerust via WhatsApp.').replace(/\\n/g, '\n'),
+					placeholder: opt('invoer', 'Typ een bericht'),
+					badge: pick('melding', ['ja', 'nee']) === 'ja'
+				}));
+			}
 
 			if (opt('open', '')) {
 				var hours = parseHours(opt('open', ''));

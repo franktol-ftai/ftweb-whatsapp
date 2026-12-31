@@ -4,13 +4,14 @@ FTWeb WhatsApp voor HTML-sites
 1. Zet ftweb-whatsapp.js op de site, bijvoorbeeld in de hoofdmap.
 2. Plak dit op elke pagina vlak voor </body> (of in de footer-include):
 
-   <script src="/ftweb-whatsapp.js" data-nummer="06 12345678" data-tekst="App ons" defer></script>
+   <script src="/ftweb-whatsapp.js" data-nummer="06 12345678" data-naam="Naam van het bedrijf" defer></script>
 
 INSTELLINGEN (alleen data-nummer is verplicht)
 data-nummer            06 12345678 of +31 6 12345678
 data-tekst             Tekst op de knop. Standaard: App ons
-data-bericht           Bericht dat klaarstaat. {pagina} = paginatitel, {url} = adres, \n = nieuwe regel
-data-vorm              tekst (standaard) of rond
+data-bericht           Bericht dat klaarstaat als de bezoeker zelf niets typt. {pagina} = paginatitel, {url} = adres, \n = nieuwe regel
+data-vorm              rond (standaard) of tekst
+data-grootte           Grootte van de ronde knop in px, 44 tot 80. Standaard: 56
 data-kant              rechts (standaard) of links
 data-apparaat          alle (standaard), mobiel of desktop
 data-mobiel-icoon      ja (standaard): op mobiel alleen het icoon. Of nee
@@ -23,6 +24,15 @@ data-onderkant-mobiel  Hetzelfde op mobiel. Standaard: 16
 data-open              Openingstijden: ma-vr 09:00-17:00, za 10:00-14:00
 data-tekst-gesloten    Tekst als er gesloten is. Leeg: de knop verdwijnt dan
 data-zwevend           ja (standaard) of nee (alleen losse knoppen)
+
+CHATVENSTER
+data-venster           ja (standaard) of nee: dan opent de knop meteen WhatsApp
+data-naam              Naam bovenaan, van een persoon of het bedrijf
+data-status            Regel onder de naam. Standaard: online
+data-foto              Adres van een vierkante foto, bijvoorbeeld /img/hugo.jpg
+data-welkom            Welkomstbericht. {groet} = Goedemorgen, Goedemiddag of Goedenavond
+data-invoer            Tekst in het invoerveld. Standaard: Typ een bericht
+data-melding           ja (standaard): rood bolletje met 1 op de knop. Of nee
 
 LOSSE KNOP
    <a data-ftweb-whatsapp data-bericht="Hallo, ik wil graag een offerte."
