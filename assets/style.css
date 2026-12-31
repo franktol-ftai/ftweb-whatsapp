@@ -1,0 +1,88 @@
+/* FTWeb WhatsApp */
+a.ftwa {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: 56px;
+	padding: 12px 22px 12px 18px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--ftwa-bg, #0f7f43);
+	color: var(--ftwa-color, #fff);
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: filter .2s, box-shadow .2s;
+}
+a.ftwa:hover,
+a.ftwa:focus,
+a.ftwa:visited {
+	color: var(--ftwa-color, #fff);
+	text-decoration: none;
+}
+a.ftwa:hover { filter: brightness(.92); }
+a.ftwa:focus-visible {
+	outline: 3px solid var(--ftwa-bg, #0f7f43);
+	outline-offset: 3px;
+}
+a.ftwa[hidden] { display: none !important; }
+
+.ftwa .ftwa__icon {
+	display: block;
+	flex: none;
+	width: 28px;
+	height: 28px;
+	max-width: none;
+	margin: 0;
+	object-fit: contain;
+}
+.ftwa .ftwa__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+a.ftwa--inline { position: relative; }
+
+a.ftwa--float {
+	position: fixed;
+	z-index: 9990;
+	bottom: calc(var(--ftwa-y, 20px) + env(safe-area-inset-bottom, 0px));
+	max-width: calc(100vw - 2 * var(--ftwa-x, 20px));
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+}
+a.ftwa--right { right: var(--ftwa-x, 20px); }
+a.ftwa--left { left: var(--ftwa-x, 20px); }
+a.ftwa--round { width: 60px; height: 60px; padding: 0; }
+
+@media (max-width: 767px) {
+	a.ftwa--float { bottom: calc(var(--ftwa-y-m, 16px) + env(safe-area-inset-bottom, 0px)); }
+	a.ftwa--only-desktop { display: none; }
+	a.ftwa--mobile-icon { width: 60px; height: 60px; padding: 0; }
+	.ftwa--mobile-icon .ftwa__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+@media (min-width: 768px) {
+	a.ftwa--only-mobile { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	a.ftwa { transition: none; }
+}
+@media print {
+	a.ftwa--float { display: none; }
+}
