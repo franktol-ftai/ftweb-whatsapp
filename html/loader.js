@@ -3,7 +3,6 @@
 	window.ftwebWhatsApp = VERSION;
 
 	var DAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
-	var ICON = 'M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm2.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z';
 
 	function warn(text) { if (window.console) { console.warn('FTWeb WhatsApp: ' + text); } }
 	function opt(name, fallback) {
@@ -67,16 +66,9 @@
 			el.alt = '';
 			el.width = el.height = 28;
 		} else {
-			var ns = 'http://www.w3.org/2000/svg', path = document.createElementNS(ns, 'path');
-			el = document.createElementNS(ns, 'svg');
-			el.setAttribute('viewBox', '0 0 24 24');
-			el.setAttribute('width', '28');
-			el.setAttribute('height', '28');
-			el.setAttribute('aria-hidden', 'true');
-			path.setAttribute('fill', 'currentColor');
-			path.setAttribute('fill-rule', 'evenodd');
-			path.setAttribute('d', ICON);
-			el.appendChild(path);
+			var box = document.createElement('div');
+			box.innerHTML = ICON;
+			return box.firstChild;
 		}
 		el.setAttribute('class', 'ftwa__icon');
 		return el;
@@ -128,10 +120,11 @@
 			fill(a, number, message, label, round ? 'ftwa__sr' : 'ftwa__label');
 
 			if (pick('venster', ['ja', 'nee']) === 'ja') {
+				var poppetje = pick('poppetje', ['wolkje', 'noor', 'sem', 'bouwer', 'servicedesk', 'initialen']);
 				a.setAttribute('data-ftwa-chat', JSON.stringify({
 					name: opt('naam', '') || 'Stel je vraag',
 					sub: opt('status', 'online'),
-					photo: opt('foto', ''),
+					photo: opt('foto', '') || (poppetje === 'initialen' ? '' : 'data:image/svg+xml,' + encodeURIComponent(POPPETJES[poppetje])),
 					greet: (opt('welkom', '') || '{groet}, waarmee kunnen we je helpen? Stel je vraag gerust via WhatsApp.').replace(/\\n/g, '\n'),
 					placeholder: opt('invoer', 'Typ een bericht'),
 					badge: pick('melding', ['ja', 'nee']) === 'ja'

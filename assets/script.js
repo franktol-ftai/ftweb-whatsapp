@@ -70,6 +70,13 @@
 		parent.appendChild(el);
 	}
 
+	/** "Hugo de Makelaar" wordt HM. */
+	function initials(name) {
+		var words = name.split(/\s+/).map(function (w) { return w.replace(/^[^A-Za-z0-9\u00C0-\u024F]+/, ''); }).filter(Boolean);
+		if (!words.length) { return ''; }
+		return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : '')).toUpperCase();
+	}
+
 	function greeting() {
 		var h = new Date().getHours();
 		return h < 6 ? 'Hallo' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
@@ -96,7 +103,7 @@
 			img.src = c.photo;
 			img.alt = '';
 		} else {
-			svg('M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.7 0-8.5 2.6-8.5 5.8V21h17v-1.2c0-3.2-3.8-5.8-8.5-5.8Z', avatar);
+			make('span', 'ftwa-chat__initials', avatar, initials(c.name)).setAttribute('aria-hidden', 'true');
 		}
 		var dot = make('span', 'ftwa-chat__dot', avatar);
 		var who = make('div', 'ftwa-chat__who', head);

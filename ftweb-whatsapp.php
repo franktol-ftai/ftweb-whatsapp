@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       FTWeb WhatsApp
  * Description:       Lichte WhatsApp-knop met chatvenster: zwevend op de hele site of los te plaatsen met een shortcode. Zonder externe scripts of cookies.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            FT Webdiensten
@@ -34,7 +34,7 @@ if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 
 final class FTWeb_WhatsApp {
 
-	const VERSION = '1.1.0';
+	const VERSION = '1.2.0';
 	const OPTION  = 'ftweb_whatsapp';
 	const PAGE    = 'ftweb-whatsapp';
 
@@ -46,6 +46,15 @@ final class FTWeb_WhatsApp {
 		5 => 'Vrijdag',
 		6 => 'Zaterdag',
 		7 => 'Zondag',
+	);
+
+	private static $avatars = array(
+		'wolkje'      => 'Wolkje',
+		'noor'        => 'Noor',
+		'sem'         => 'Sem',
+		'bouwer'      => 'Bouwer',
+		'servicedesk' => 'Servicedesk',
+		'initialen'   => 'Initialen',
 	);
 
 	public static function init() {
@@ -89,6 +98,7 @@ final class FTWeb_WhatsApp {
 			'chat_name'   => '',
 			'chat_sub'    => 'online',
 			'chat_photo'  => '',
+			'chat_avatar' => 'wolkje',
 			'chat_greet'  => '{groet}, waarmee kunnen we je helpen? Stel je vraag gerust via WhatsApp.',
 			'chat_input'  => 'Typ een bericht',
 			'badge'       => 1,
@@ -167,6 +177,7 @@ final class FTWeb_WhatsApp {
 			'position' => array( 'right', 'left' ),
 			'device'   => array( 'all', 'mobile', 'desktop' ),
 			'closed'   => array( 'hide', 'text' ),
+			'chat_avatar' => array_keys( self::$avatars ),
 		);
 		foreach ( $choices as $key => $allowed ) {
 			$out[ $key ] = isset( $in[ $key ] ) && in_array( $in[ $key ], $allowed, true ) ? $in[ $key ] : $d[ $key ];
@@ -296,7 +307,7 @@ final class FTWeb_WhatsApp {
 		if ( '' !== $icon ) {
 			return '<img class="ftwa__icon" src="' . esc_url( $icon ) . '" alt="" width="28" height="28">';
 		}
-		return '<svg class="ftwa__icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm2.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>';
+		return '<svg class="ftwa__icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.5c5.8 0 10 3.7 10 8.6s-4.2 8.6-10 8.6c-1 0-2-.1-2.9-.35L4.3 21.8c-.5.25-1-.2-.85-.7l1-3.5C2.9 16 2 13.7 2 11.1c0-4.9 4.2-8.6 10-8.6Z"/><g fill="var(--ftwa-bg)"><ellipse cx="8.7" cy="9.3" rx="1.25" ry="1.65"/><ellipse cx="15.3" cy="9.3" rx="1.25" ry="1.65"/></g><path fill="none" stroke="var(--ftwa-bg)" stroke-width="1.8" stroke-linecap="round" d="M7.8 13.2c1 1.7 2.5 2.5 4.2 2.5s3.2-.8 4.2-2.5"/></svg>';
 	}
 
 	/** Alle waarden worden hier ge-escaped. */
@@ -311,6 +322,11 @@ final class FTWeb_WhatsApp {
 			. self::icon( self::settings()['icon'] )
 			. '<span class="' . ( $round ? 'ftwa__sr' : 'ftwa__label' ) . '">' . esc_html( $text ) . '</span>'
 			. '<span class="ftwa__sr"> (opent WhatsApp)</span></a>';
+	}
+
+	/** Leeg bij initialen: die maakt het script zelf uit de naam. */
+	private static function avatar_url( $avatar ) {
+		return 'initialen' === $avatar || ! isset( self::$avatars[ $avatar ] ) ? '' : plugins_url( 'assets/poppetjes/' . $avatar . '.svg', __FILE__ );
 	}
 
 	public static function render_floating() {
@@ -347,7 +363,7 @@ final class FTWeb_WhatsApp {
 					array(
 						'name'        => $name,
 						'sub'         => $s['chat_sub'],
-						'photo'       => $s['chat_photo'],
+						'photo'       => '' !== $s['chat_photo'] ? $s['chat_photo'] : self::avatar_url( $s['chat_avatar'] ),
 						'greet'       => $s['chat_greet'],
 						'placeholder' => $s['chat_input'],
 						'badge'       => (bool) $s['badge'],
@@ -493,10 +509,22 @@ final class FTWeb_WhatsApp {
 					self::input( 'chat_sub', $s['chat_sub'] );
 					self::end( 'Bijvoorbeeld <code>online</code> of <code>Reageert meestal binnen een uur</code>. Buiten openingstijden staat hier de tekst die je onderaan bij Openingstijden invult.' );
 
-					self::row( 'Foto', 'chat_photo' );
+					self::row( 'Poppetje' );
+					echo '<fieldset style="display:flex;flex-wrap:wrap;gap:18px"><legend class="screen-reader-text">Poppetje</legend>';
+					foreach ( self::$avatars as $key => $label ) {
+						$img = self::avatar_url( $key );
+						$css = 'display:block;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;';
+						echo '<label style="text-align:center">';
+						echo $img ? '<img src="' . esc_url( $img ) . '" alt="" style="' . esc_attr( $css ) . '">' : '<span aria-hidden="true" style="' . esc_attr( $css . 'background:linear-gradient(135deg,#d9480f,#b0246b);color:#fff;font:700 20px/56px sans-serif' ) . '">AB</span>';
+						echo '<input type="radio" name="' . esc_attr( self::name( 'chat_avatar' ) ) . '" value="' . esc_attr( $key ) . '"' . checked( $s['chat_avatar'], $key, false ) . '>' . esc_html( $label ) . '</label>';
+					}
+					echo '</fieldset>';
+					self::end( 'Initialen worden vanzelf uit de naam gemaakt.' );
+
+					self::row( 'Eigen foto', 'chat_photo' );
 					self::input( 'chat_photo', $s['chat_photo'], 'url' );
 					self::picker( 'chat_photo' );
-					self::end( 'Een vierkante foto of logo werkt het best. Leeg laten voor een neutraal poppetje.' );
+					self::end( 'Een vierkante foto of logo werkt het best. Een eigen foto gaat voor het poppetje.' );
 
 					self::row( 'Welkomstbericht', 'chat_greet' );
 					echo '<textarea id="ftwa_chat_greet" class="large-text" rows="3" name="' . esc_attr( self::name( 'chat_greet' ) ) . '">' . esc_textarea( $s['chat_greet'] ) . '</textarea>';
@@ -540,7 +568,7 @@ final class FTWeb_WhatsApp {
 					self::row( 'Eigen icoon', 'icon' );
 					self::input( 'icon', $s['icon'], 'url' );
 					self::picker( 'icon' );
-					self::end( 'Leeg laten voor het standaard chat-icoon. Een eigen icoon houdt zijn eigen kleuren.' );
+					self::end( 'Leeg laten voor de standaard smiley. Een eigen icoon houdt zijn eigen kleuren.' );
 					?>
 				</table>
 

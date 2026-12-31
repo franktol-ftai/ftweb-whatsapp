@@ -29,7 +29,8 @@ CHATVENSTER
 data-venster           ja (standaard) of nee: dan opent de knop meteen WhatsApp
 data-naam              Naam bovenaan, van een persoon of het bedrijf
 data-status            Regel onder de naam. Standaard: online
-data-foto              Adres van een vierkante foto, bijvoorbeeld /img/hugo.jpg
+data-poppetje          wolkje (standaard), noor, sem, bouwer, servicedesk of initialen (uit de naam)
+data-foto              Adres van een eigen vierkante foto, bijvoorbeeld /img/hugo.jpg. Gaat voor het poppetje
 data-welkom            Welkomstbericht. {groet} = Goedemorgen, Goedemiddag of Goedenavond
 data-invoer            Tekst in het invoerveld. Standaard: Typ een bericht
 data-melding           ja (standaard): rood bolletje met 1 op de knop. Of nee

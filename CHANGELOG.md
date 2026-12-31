@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+### Nieuw
+- Zes poppetjes voor het chatvenster: Wolkje, Noor, Sem, Bouwer, Servicedesk of de initialen uit de naam. Een eigen foto kan nog steeds.
+
+### Verbeterd
+- Vrolijker standaardicoon op de knop.
+
 ## 1.1.0
 
 ### Nieuw
